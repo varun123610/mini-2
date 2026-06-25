@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Diary</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+}
+
+#loginPage{
+    text-align:center;
+    margin-top:100px;
+}
+
+input, button{
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    cursor:pointer;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.toolbar button{
+    background:#555;
+}
+
+.editor{
+    border:1px solid #ccc;
+    min-height:250px;
+    padding:10px;
+    margin-top:10px;
+    overflow:auto;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PIN LOCK -->
+<div id="loginPage">
+    <h2>🔒 Digital Diary</h2>
+    <input type="password" id="pin" placeholder="Enter PIN">
+    <br>
+    <button onclick="checkPIN()">Unlock</button>
+</div>
+
+<!-- DIARY -->
+<div id="diaryPage" class="hidden">
+    <div class="container">
+        <h2>📖 My Digital Diary</h2>
+
+        <label>Select Date:</label>
+        <input type="date" id="entryDate">
+
+        <div class="toolbar">
+            <button onclick="formatText('bold')"><b>B</b></button>
+            <button onclick="formatText('italic')"><i>I</i></button>
+            <button onclick="formatText('underline')"><u>U</u></button>
+        </div>
+
+        <div id="editor" class="editor" contenteditable="true">
+            Write your diary here...
+        </div>
+
+        <br>
+
+        <button onclick="saveEntry()">Save Entry</button>
+        <button onclick="loadEntry()">Load Entry</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<script>
+
+// Simple PIN
+const correctPIN = "1234";
+
+function checkPIN(){
+    let pin = document.getElementById("pin").value;
+
+    if(pin === correctPIN){
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("diaryPage").classList.remove("hidden");
+    }else{
+        alert("Wrong PIN!");
+    }
+}
+
+function logout(){
+    document.getElementById("diaryPage").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+}
+
+function formatText(command){
+    document.execCommand(command,false,null);
+}
+
+function saveEntry(){
+
+    let date = document.getElementById("entryDate").value;
+
+    if(!date){
+        alert("Select a date");
+        return;
+    }
+
+    let content = document.getElementById("editor").innerHTML;
+
+    localStorage.setItem("diary_" + date, content);
+
+    alert("Entry Saved!");
+}
+
+function loadEntry(){
+
+    let date = document.getElementById("entryDate").value;
+
+    if(!date){
+        alert("Select a date");
+        return;
+    }
+
+    let content = localStorage.getItem("diary_" + date);
+
+    document.getElementById("editor").innerHTML =
+        content || "No entry found for this date.";
+}
+
+</script>
+
+</body>
+</html>
